@@ -174,6 +174,10 @@ Theme, motion and element are page-wide: see [the main README](../README.md#them
 `);
 }
 
+// The gallery's copy buttons use the same examples as the component READMEs.
+const examples = Object.fromEntries(C.map((c) => [c.n, c.html]));
+writeFileSync('gallery/examples.js', `export default ${JSON.stringify(examples, null, 2)};\n`);
+
 // shadcn registry: each control, plus the sounds, plus everything in one file
 const files = (dir) => readdirSync(dir).filter((f) => f.endsWith('.wav')).sort();
 const registry = {

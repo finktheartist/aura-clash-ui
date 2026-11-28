@@ -16,6 +16,14 @@
   h1 { margin: 0; font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: .03em; }
   .sub { margin: 4px 0 0; max-width: 560px; color: var(--muted); font-size: 14px; }
   .sub a { color: inherit; }
+  .profiles, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .profiles { margin-top: 12px; }
+  .profiles a, .actions button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 650 12px/1.35 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .profiles a:hover, .actions button:hover { border-color: var(--ink); }
+  .profiles a:focus-visible, .actions button:focus-visible { outline: 3px solid #1fc8f0; outline-offset: 2px; }
+  .actions { justify-content: center; position: relative; }
+  .copy-feedback { min-height: 1.45em; margin: 4px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+  .manual-copy { width: 100%; min-height: 70px; }
   .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .bar button { font: inherit; font-size: 12.5px; font-weight: 800; padding: 6px 13px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--surface); color: var(--ink); box-shadow: 0 2.5px 0 var(--ink); cursor: pointer; }
   .bar button[aria-pressed="true"], .bar button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
@@ -53,6 +61,11 @@
   <div>
     <h1>AURA CLASH UI</h1>
     <p class="sub">Twelve ordinary controls with fighting-game effects drawn live in code: WebGL2 shaders, sakuga lines, inked katakana. Each one is a custom element you can drop into a page. <a href="https://github.com/finktheartist/aura-clash-ui">Source</a></p>
+    <nav class="profiles" aria-label="Justin Finkelman's profiles">
+      <a href="https://x.com/crtvTeknologist" target="_blank" rel="noopener">@crtvTeknologist on X ↗</a>
+      <a href="https://www.instagram.com/finktheartist/" target="_blank" rel="noopener">@finktheartist on Instagram ↗</a>
+      <a href="https://github.com/finktheartist" target="_blank" rel="noopener">@finktheartist on GitHub ↗</a>
+    </nav>
   </div>
   <div class="bar">
     <span class="els" role="radiogroup" aria-label="Element">
@@ -85,6 +98,7 @@
 <footer>Aura Clash UI · MIT · made by <a href="https://finktheartist.tech">Justin Finkelman</a> with Gemini · <a href="https://www.instagram.com/finktheartist/">@finktheartist</a> · <a href="https://github.com/finktheartist/aura-clash-ui">github.com/finktheartist/aura-clash-ui</a></footer>
 
 <script type="module">
+  import { addCopyActions } from './copy.js';
   await customElements.whenDefined('aura-copy');
   const A = window.AuraClash, h = document.documentElement, $ = (s) => document.querySelector(s);
   if (new URLSearchParams(location.search).get('field') !== '0') { A.field(true); h.classList.add('field'); }
@@ -92,6 +106,7 @@
   // each control's status line shows under it
   for (const s of document.querySelectorAll('main section')) {
     const el = s.children[1], say = s.querySelector('.say');
+    addCopyActions(s, el.localName.slice('aura-'.length));
     say.textContent = el.shadowRoot.querySelector('.line')?.textContent || '';
     el.addEventListener('aura-status', (e) => { say.textContent = e.detail; });
   }
