@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura Clash Toggle</title>
+<meta name="description" content="A switch that flash-steps. Turning it on leaves five afterimages and speed blades behind the knob, then a sonic boom, then it locks into overdrive with a ring orbiting it. Turning it off snuffs it out in smoke.">
+<style>
+  :root { --page: #f6f1e7; --text: #17121f; --mute: #686074; }
+  :root[data-aura-theme="dark"] { --page: #0b0d17; --text: #eef1ff; --mute: #9aa3c4; }
+  html { background: var(--page); }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: var(--text); font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width: min(640px, 100vw - 32px); padding: 40px 0 60px; }
+  h1 { margin: 0; font: italic 900 26px/1.1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .02em; }
+  .sub { margin: 6px 0 0; color: var(--mute); }
+  .sub a { color: inherit; }
+  .stage { padding: 56px 0 24px; min-height: 300px; display: flex; flex-direction: column; }
+  .stage > * { flex: 1; }
+  .hint, .said { margin: 0; color: var(--mute); text-align: center; } .said { min-height: 2.9em; font-size: 13px; margin-top: 6px; }
+  .embed body { place-items: start center; min-height: 0; } .embed h1, .embed .sub, .embed .hint { display: none; } .embed main { padding: 0; } .embed .stage { padding-top: 24px; }
+</style>
+<script>
+  // ?theme=dark  ?motion=twos  ?el=thunder|solar  ?embed=1
+  const q = new URLSearchParams(location.search), h = document.documentElement;
+  if (q.get('theme') === 'dark') h.dataset.auraTheme = 'dark';
+  if (q.get('motion') === 'twos') h.dataset.auraMotion = 'twos';
+  if (q.get('el')) h.dataset.auraElement = q.get('el');
+  if (q.get('embed') === '1') h.classList.add('embed');
+</script>
+<script type="module" src="toggle.js"></script>
+</head>
+<body>
+<main>
+  <h1>Toggle</h1>
+  <p class="sub">A switch that flash-steps. Turning it on leaves five afterimages and speed blades behind the knob, then a sonic boom, then it locks into overdrive with a ring orbiting it. Turning it off snuffs it out in smoke. <a href="../gallery/">All twelve</a> · <a href="https://github.com/finktheartist/aura-clash-ui/tree/main/toggle">Docs</a></p>
+  <div class="stage"><aura-toggle label="Turbo" demo status></aura-toggle></div>
+  <p class="hint">Flip it on, wait for the boom, flip it off.</p>
+  <p class="said" aria-live="polite"></p>
+</main>
+<script type="module">
+  // This page's own wiring. The control is all in toggle.js.
+  await customElements.whenDefined('aura-toggle');
+  const el = document.querySelector('aura-toggle'), said = document.querySelector('.said');
+  for (const t of ["change"]) el.addEventListener(t, (e) => { said.textContent = t + (e.detail !== undefined && e.detail !== null ? ': ' + JSON.stringify(e.detail instanceof FileList ? [...e.detail].map((f) => f.name) : e.detail) : ''); });
+</script>
+</body>
+</html>

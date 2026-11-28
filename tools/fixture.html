@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Aura Clash test fixture</title>
+<style>body { margin: 0; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px 40px; font: 14px system-ui; } body > * { min-height: 300px; }</style>
+<script type="module" src="../aura-clash.js"></script>
+<aura-button label="Deploy"></aura-button>
+<aura-slider value="50"></aura-slider>
+<aura-meter></aura-meter>
+<aura-checkbox items="Lint|Test|Ship"></aura-checkbox>
+<aura-toggle label="Turbo"></aura-toggle>
+<aura-tabs tabs="One|Two|Three" panels="First|Second|Third"></aura-tabs>
+<aura-input placeholder="Type here"></aura-input>
+<aura-radio></aura-radio>
+<aura-hold label="Hold to delete"></aura-hold>
+<aura-toast heading="Saved"></aura-toast>
+<aura-dropzone label="Drop a file"></aura-dropzone>
+<aura-copy text="gh repo clone finktheartist/aura-clash-ui"></aura-copy>
+<script>
+  window.got = [];
+  for (const t of ['click', 'change', 'aura-submit', 'aura-confirm', 'aura-copy', 'aura-files', 'aura-dismiss'])
+    document.addEventListener(t, (e) => { if (e.target.localName?.startsWith('aura-')) got.push([e.target.localName, t, JSON.stringify(e.detail ?? null)]); });
+</script>

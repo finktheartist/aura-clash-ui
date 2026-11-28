@@ -1,0 +1,57 @@
+// node tools/test.mjs [url]   drives every control with real mouse and key events on a plain page and checks what the page sees.
+// Serve the repo folder first (python3 -m http.server 8231). Exits 1 on a failure.
+import { open, sleep } from './cdp.mjs';
+const url = process.argv[2] || 'http://127.0.0.1:8231/tools/fixture.html';
+const p = await open({ width: 1100, height: 900 });
+await p.go(url, 3000);
+let fails = 0;
+const check = (name, ok, got) => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${got !== undefined ? `  ->  ${JSON.stringify(got)}` : ''}`); };
+const got = async (tag, type) => (await p.ev(`JSON.stringify(got.filter(([t, k]) => t === '${tag}' && k === '${type}'))`)) !== '[]';
+const prop = (tag, expr) => p.ev(`document.querySelector('${tag}').${expr}`);
+
+check('all twelve are defined', await p.ev(`['button','slider','meter','checkbox','toggle','tabs','input','radio','hold','toast','dropzone','copy'].every((n) => customElements.get('aura-' + n))`));
+check('one shared runtime', (await p.ev('AuraClash.version')) === '1.0.0');
+check('demo chips hidden without demo', (await p.ev(`getComputedStyle(document.querySelector('aura-slider').shadowRoot.querySelector('.clash-chips')).display`)) === 'none');
+check('button: label attribute', (await p.ev(`document.querySelector('aura-button').shadowRoot.querySelector('.unleash').textContent`)) === 'Deploy');
+await p.press('aura-button >>> .unleash', 300); await sleep(700);
+check('button: a press reaches the page as a click', await got('aura-button', 'click'));
+await p.drag('aura-slider >>> input[type=range]', 0.5, 0.92); await sleep(900);
+check('slider: a drag moves the value', (await prop('aura-slider', 'value')) > 75, await prop('aura-slider', 'value'));
+check('slider: change event', await got('aura-slider', 'change'));
+await p.ev(`document.querySelector('aura-meter').value = 40`); await sleep(2500);
+check('meter: value = 40 eases to 40', Math.abs((await prop('aura-meter', 'value')) - 40) < 2, await prop('aura-meter', 'value'));
+check('meter: does not fill itself without demo', (await prop('aura-meter', 'value')) < 45);
+check('checkbox: items attribute', (await p.ev(`document.querySelector('aura-checkbox').shadowRoot.querySelectorAll('.word')[2].textContent`)) === 'Ship');
+await p.press('aura-checkbox >>> .parry-row', 80, 0.2, 0.5); await sleep(900);
+check('checkbox: click ticks the first row', (await prop('aura-checkbox', 'checked'))?.[0] === true, await prop('aura-checkbox', 'checked'));
+check('checkbox: change event', await got('aura-checkbox', 'change'));
+await p.press('aura-toggle >>> .tp', 80); await sleep(1600);
+check('toggle: click turns it on', await prop('aura-toggle', 'checked'));
+check('toggle: change event', await got('aura-toggle', 'change'));
+await p.press('aura-tabs >>> #tab-3', 80); await sleep(800);
+check('tabs: click selects the third', (await prop('aura-tabs', 'selected')) === 2);
+check('tabs: panels attribute', (await p.ev(`document.querySelector('aura-tabs').shadowRoot.querySelector('[role=tabpanel]').textContent`)) === 'Third');
+await p.key('ArrowLeft', 37); await sleep(700);
+check('tabs: arrow key moves back', (await prop('aura-tabs', 'selected')) === 1, await prop('aura-tabs', 'selected'));
+await p.press('aura-input >>> input', 60); await sleep(300); await p.type('hey'); await p.key('Enter', 13); await sleep(900);
+check('input: typing sets the value', (await prop('aura-input', 'value')) === 'hey');
+check('input: Enter fires aura-submit', await got('aura-input', 'aura-submit'));
+await p.press('aura-radio >>> label[data-el=Flame]', 80, 0.2, 0.5); await sleep(1200);
+check('radio: click picks Flame', (await prop('aura-radio', 'value')) === 'Flame', await prop('aura-radio', 'value'));
+check('radio: change event', await got('aura-radio', 'change'));
+await p.hold('aura-hold >>> .seal-btn', 4200); await sleep(1500);
+check('hold: a long hold fires aura-confirm', await got('aura-hold', 'aura-confirm'));
+await p.ev(`document.querySelector('aura-toast').arrive('Hello there')`); await sleep(2200);
+check('toast: arrive(text) shows it', (await p.ev(`document.querySelector('aura-toast').shadowRoot.querySelector('.msg').textContent`)) === 'Hello there');
+check('toast: open', await prop('aura-toast', 'open'));
+await p.press('aura-toast >>> .x', 60); await sleep(1800);
+check('toast: × fires aura-dismiss', await got('aura-toast', 'aura-dismiss'));
+await p.ev(`(() => { const z = document.querySelector('aura-dropzone').shadowRoot.querySelector('.drop-zone'); const dt = new DataTransfer(); dt.items.add(new File(['x'.repeat(2048)], 'notes.txt')); for (const t of ['dragenter', 'dragover', 'drop']) z.dispatchEvent(new DragEvent(t, { dataTransfer: dt, bubbles: true, cancelable: true })); })()`); await sleep(2500);
+check('dropzone: a dropped file fires aura-files', await got('aura-dropzone', 'aura-files'));
+check('dropzone: .files holds it', (await p.ev(`document.querySelector('aura-dropzone').files?.[0]?.name`)) === 'notes.txt');
+await p.press('aura-copy >>> .copy-btn', 80); await sleep(2500);
+check('copy: click fires aura-copy with the text', (await p.ev(`JSON.stringify(got.find(([t, k]) => k === 'aura-copy'))`))?.includes('gh repo clone finktheartist/aura-clash-ui'));
+const real = p.logs.filter((l) => !l.includes('favicon') && !l.includes('Clipboard') && !l.includes('clipboard'));
+if (real.length) { console.log(real.join('\n')); fails++; }
+console.log(fails ? `${fails} failed` : 'all passed');
+await p.close(); process.exit(fails ? 1 : 0);

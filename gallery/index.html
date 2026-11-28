@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura Clash UI</title>
+<meta name="description" content="Twelve ordinary web controls with real-time anime fighting-game effects. WebGL2 shaders, Canvas2D sakuga lines, inked katakana sound effects. Drop-in custom elements, MIT.">
+<style>
+  :root { --bg: #f6f1e7; --ink: #17121f; --muted: #686074; --line: rgba(23, 18, 31, .14); --surface: #fff; --dot: rgba(23, 18, 31, .035); }
+  :root[data-aura-theme="dark"] { --bg: #0b0d17; --ink: #eef1ff; --muted: #9aa3c4; --line: rgba(186, 206, 255, .16); --surface: #15192b; --dot: rgba(145, 165, 255, .04); }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); transition: background-color .24s, color .24s; }
+  body { margin: 0; font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 22px 22px; overflow-x: clip; }
+  :root.field body { background-image: none; }
+  header { max-width: 1120px; margin: 0 auto; padding: 26px 24px 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; position: relative; z-index: 2; }
+  h1 { margin: 0; font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: .03em; }
+  .sub { margin: 4px 0 0; max-width: 560px; color: var(--muted); font-size: 14px; }
+  .sub a { color: inherit; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .bar button { font: inherit; font-size: 12.5px; font-weight: 800; padding: 6px 13px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--surface); color: var(--ink); box-shadow: 0 2.5px 0 var(--ink); cursor: pointer; }
+  .bar button[aria-pressed="true"], .bar button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+  .bar button:active { transform: translateY(2px); box-shadow: none; }
+  .bar button:focus-visible { outline: 3px solid #1fc8f0; outline-offset: 2px; }
+  .bar .go { background: #e8194a; color: #fff; }
+  .els { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; border: 2px solid var(--line); }
+  .els button { box-shadow: none; border-width: 2px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 24px 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 36px; position: relative; z-index: 2; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 4px 16px 56px; } header { padding: 20px 16px 8px; } }
+  section { padding: 18px 0 14px; min-height: 340px; display: flex; flex-direction: column; position: relative; }
+  section h2 { margin: 0; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 800; }
+  section h2 a { color: inherit; text-decoration: none; }
+  section h2 a:hover { text-decoration: underline; }
+  section h2 span { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  section > :is(aura-button, aura-slider, aura-meter, aura-checkbox, aura-toggle, aura-tabs, aura-input, aura-radio, aura-hold, aura-toast, aura-dropzone, aura-copy) { flex: 1; display: flex; flex-direction: column; }
+  .say { margin: 4px 0 0; min-height: 2.85em; font-size: 13.5px; line-height: 1.4; color: var(--muted); text-align: center; }
+  .wide { grid-column: 1 / -1; }
+  footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 48px; color: var(--muted); font-size: 13px; position: relative; z-index: 2; }
+  footer a { color: inherit; }
+  :root.embed header, :root.embed footer { display: none; }
+</style>
+<script>
+  // ?theme=dark  ?motion=twos  ?el=thunder|solar  ?field=0  ?embed=1
+  const q = new URLSearchParams(location.search), h = document.documentElement;
+  if (q.get('theme') === 'dark') h.dataset.auraTheme = 'dark';
+  if (q.get('motion') === 'twos') h.dataset.auraMotion = 'twos';
+  if (q.get('el')) h.dataset.auraElement = q.get('el');
+  if (q.get('embed') === '1') h.classList.add('embed');
+</script>
+<script type="module" src="../aura-clash.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>AURA CLASH UI</h1>
+    <p class="sub">Twelve ordinary controls with fighting-game effects drawn live in code: WebGL2 shaders, sakuga lines, inked katakana. Each one is a custom element you can drop into a page. <a href="https://github.com/finktheartist/aura-clash-ui">Source</a></p>
+  </div>
+  <div class="bar">
+    <span class="els" role="radiogroup" aria-label="Element">
+      <button type="button" role="radio" data-el="arcane" aria-checked="true">Arcane</button>
+      <button type="button" role="radio" data-el="thunder" aria-checked="false">Thunder</button>
+      <button type="button" role="radio" data-el="solar" aria-checked="false">Solar</button>
+    </span>
+    <button type="button" id="theme" aria-pressed="false">Midnight</button>
+    <button type="button" id="motion" aria-pressed="false">On twos</button>
+    <button type="button" id="sound" aria-pressed="true">Sound</button>
+    <button type="button" id="show" class="go">Play them all</button>
+  </div>
+</header>
+
+<main>
+  <section><h2><a href="../button/">01 · Button</a><span>Hold, then let go</span></h2><aura-button demo></aura-button><p class="say"></p></section>
+  <section><h2><a href="../slider/">02 · Slider</a><span>Two beams pushing</span></h2><aura-slider demo></aura-slider><p class="say"></p></section>
+  <section><h2><a href="../meter/">03 · Progress</a><span>Three power levels</span></h2><aura-meter demo></aura-meter><p class="say"></p></section>
+  <section><h2><a href="../checkbox/">04 · Checkboxes</a><span>Parry, crush, chain</span></h2><aura-checkbox demo></aura-checkbox><p class="say"></p></section>
+  <section><h2><a href="../toggle/">05 · Toggle</a><span>Flash step</span></h2><aura-toggle demo></aura-toggle><p class="say"></p></section>
+  <section><h2><a href="../tabs/">06 · Tabs</a><span>Stance switch</span></h2><aura-tabs demo></aura-tabs><p class="say"></p></section>
+  <section><h2><a href="../input/">07 · Text input</a><span>Charge while you type</span></h2><aura-input demo></aura-input><p class="say"></p></section>
+  <section><h2><a href="../radio/">08 · Radio group</a><span>Homing bolts</span></h2><aura-radio demo></aura-radio><p class="say"></p></section>
+  <section><h2><a href="../hold/">09 · Hold to confirm</a><span>Implode, then detonate</span></h2><aura-hold demo></aura-hold><p class="say"></p></section>
+  <section><h2><a href="../toast/">10 · Notification</a><span>Cut-in, sliced away</span></h2><aura-toast demo></aura-toast><p class="say"></p></section>
+  <section style="padding-top: 64px"><h2><a href="../dropzone/">11 · File dropzone</a><span>Forge on drop</span></h2><aura-dropzone demo></aura-dropzone><p class="say"></p></section>
+  <section><h2><a href="../copy/">12 · Copy button</a><span>Lightning cleave</span></h2><aura-copy demo></aura-copy><p class="say"></p></section>
+</main>
+
+<footer>Aura Clash UI · MIT · made by <a href="https://finktheartist.tech">Justin Finkelman</a> with Gemini · <a href="https://github.com/finktheartist/aura-clash-ui">github.com/finktheartist/aura-clash-ui</a></footer>
+
+<script type="module">
+  await customElements.whenDefined('aura-copy');
+  const A = window.AuraClash, h = document.documentElement, $ = (s) => document.querySelector(s);
+  if (new URLSearchParams(location.search).get('field') !== '0') { A.field(true); h.classList.add('field'); }
+
+  // each control's status line shows under it
+  for (const s of document.querySelectorAll('main section')) {
+    const el = s.children[1], say = s.querySelector('.say');
+    say.textContent = el.shadowRoot.querySelector('.line')?.textContent || '';
+    el.addEventListener('aura-status', (e) => { say.textContent = e.detail; });
+  }
+
+  const sync = () => {
+    $('#theme').setAttribute('aria-pressed', A.theme === 'dark');
+    $('#motion').setAttribute('aria-pressed', A.motion === 'twos');
+    $('#sound').setAttribute('aria-pressed', !A.muted);
+    for (const b of document.querySelectorAll('.els button')) b.setAttribute('aria-checked', b.dataset.el === A.element);
+    if (A.theme === 'dark') h.dataset.auraTheme = 'dark'; else delete h.dataset.auraTheme;
+  };
+  A.on(sync); sync();
+  for (const b of document.querySelectorAll('.els button')) b.onclick = () => A.setElement(b.dataset.el, { wave: true });
+  $('#theme').onclick = () => A.setTheme(A.theme === 'dark' ? 'paper' : 'dark');
+  $('#motion').onclick = () => A.setMotion(A.motion === 'twos' ? 'smooth' : 'twos');
+  $('#sound').onclick = () => { A.muted = !A.muted; };
+  $('#show').onclick = () => {
+    const t = (ms, f) => setTimeout(f, ms);
+    $('aura-button').fire(1.2);
+    t(220, () => $('aura-slider').set(84)); t(560, () => $('aura-slider').set(22)); t(860, () => $('aura-slider').set(50));
+    t(300, () => $('aura-meter').replay());
+    t(600, () => $('aura-checkbox').set(true));
+    t(950, () => $('aura-toggle').set(true));
+    t(1200, () => $('aura-tabs').select(1));
+    t(1450, () => $('aura-radio').pick('Flame'));
+    t(1700, () => $('aura-toast').arrive());
+  };
+</script>
+</body>
+</html>
